@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>게임으로 배우는 인공지능 기초 — 손짓 좀비 디펜스</title>
+  <meta name="description" content="손짓 좀비 디펜스 게임 속에 들어 있는 인공지능 원리를 그림으로 풀어 본 인공지능 기초 보충 자료">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧟</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink: #1f2330; --sub: #5b6275; --bg: #f5f6fb; --card: #fff; --line: #e3e6f0; --pri: #4f46e5; --pri2: #eef0ff; --ok: #16a34a; --bad: #dc2626; --warn: #f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans KR', sans-serif; color: var(--ink); background: var(--bg); line-height: 1.7; }
+    a { color: var(--pri); }
+    .top { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+    .top-in { max-width: 980px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .top-in .brand { font-weight: 900; text-decoration: none; color: var(--ink); }
+    .top-in nav { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; margin-left: auto; }
+    .top-in nav a { text-decoration: none; color: var(--sub); }
+    .top-in nav a:hover { color: var(--pri); }
+    main { max-width: 980px; margin: 0 auto; padding: 18px; }
+    .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: center; background: linear-gradient(135deg, #1e1b4b, #4338ca); color: #fff; border-radius: 22px; padding: 26px; }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.25; }
+    .hero p { margin: 8px 0; color: #dfe3ff; }
+    .hero img { width: 100%; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: block; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 12px; font-weight: 700; text-decoration: none; margin: 6px 8px 0 0; }
+    .btn.go { background: #9fe870; color: #12320a; }
+    .btn.ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+    section { scroll-margin-top: 64px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin: 18px 0; }
+    section h2 { margin: 0 0 4px; font-size: 22px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    section h2 .no { background: var(--pri); color: #fff; border-radius: 10px; padding: 0 10px; font-size: 16px; }
+    .lessons { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+    .lessons a { font-size: 13px; background: var(--pri2); color: var(--pri); border-radius: 999px; padding: 2px 10px; text-decoration: none; font-weight: 700; }
+    .lessons a:hover { background: var(--pri); color: #fff; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; }
+    figure { margin: 10px 0; text-align: center; }
+    figure svg, figure img { max-width: 100%; height: auto; }
+    figcaption { font-size: 13px; color: var(--sub); margin-top: 4px; }
+    .note { background: #fff8e6; border-left: 5px solid var(--warn); border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 15px; }
+    .think { background: var(--pri2); border-radius: 12px; padding: 10px 16px; margin-top: 12px; }
+    .think b { color: var(--pri); }
+    code, .mono { font-family: Consolas, 'D2Coding', monospace; background: #f0f1f7; border-radius: 6px; padding: 0 5px; font-size: .92em; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f3f4fb; }
+    /* 기준값 실험 */
+    .lab { background: #f8f9ff; border: 1px dashed #b9bff0; border-radius: 14px; padding: 14px; }
+    .lab input[type=range] { width: 100%; accent-color: var(--pri); }
+    .moves { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0; }
+    .mv { border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 13px; border: 2px solid var(--line); background: #fff; }
+    .mv .em { font-size: 24px; line-height: 1.2; }
+    .mv .r { font-weight: 900; font-size: 15px; }
+    .mv.hit { border-color: var(--pri); background: #eef0ff; }
+    .mv.fp { border-color: var(--bad); background: #fff0f0; }
+    .mv.fn { border-color: var(--warn); background: #fff8e6; }
+    .score { display: flex; gap: 10px; flex-wrap: wrap; }
+    .score span { border-radius: 10px; padding: 4px 10px; font-weight: 700; font-size: 14px; }
+    .cycle { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .cycle div { background: #f3f4fb; border-radius: 12px; padding: 10px; font-size: 14px; position: relative; }
+    .cycle div b { display: block; color: var(--pri); }
+    footer { text-align: center; color: var(--sub); font-size: 14px; padding: 20px; }
+    @media (max-width: 720px) {
+      .hero, .two { grid-template-columns: 1fr; }
+      .moves { grid-template-columns: repeat(3, 1fr); }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      section { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="../">🤖 인공지능 기초</a>
+  <nav>
+    <a href="#flow">한눈에</a><a href="#vision">컴퓨터 비전</a><a href="#model">학습·추론</a><a href="#feature">특징</a>
+    <a href="#rule">규칙</a><a href="#eval">성능 평가</a><a href="#speed">효율</a><a href="#ethics">윤리</a><a href="#project">프로젝트</a>
+  </nav>
+</div></header>
+
+<main>
+  <div class="hero">
+    <div>
+      <h1>게임으로 배우는<br>인공지능 기초</h1>
+      <p><b>손짓 좀비 디펜스</b>는 카메라에 주먹을 내밀고 발을 차서 학교에 나타난 좀비를 물리치는 게임이에요.</p>
+      <p>게임 속에서 인공지능은 <b>보고(인식)</b>, <b>판단하고(규칙)</b>, <b>빠르게 움직이도록(효율)</b> 일해요. 그 과정을 그림으로 하나씩 살펴보고, 관련된 인공지능 기초 레슨으로 이어서 공부해요.</p>
+      <a class="btn go" href="https://wooryihwang.github.io/zombie-hand-game/" target="_blank" rel="noopener">🧟 게임 하러 가기</a>
+      <a class="btn ghost" href="../">📚 인공지능 기초 레슨 목록</a>
+    </div>
+    <img src="img/scene.webp" alt="게임 화면: 학교 복도에서 다가오는 좀비와 주먹 표시">
+  </div>
+
+  <!-- 한눈에 보기 -->
+  <section id="flow">
+    <h2><span class="no">한눈에</span> 주먹 한 번이 펀치가 되기까지</h2>
+    <div class="lessons"><a href="../#/lesson/1-1-2">1-1-2 인공지능은 어디에, 어떤 원리로 쓰일까?</a></div>
+    <p>내가 주먹을 내밀면, 1초에 수십 번씩 아래 과정이 되풀이돼요. 앞쪽은 <b>기계학습으로 만든 모델</b>이, 뒤쪽은 <b>사람이 정한 규칙</b>이 맡아요.</p>
+    <figure>
+      <svg viewBox="0 0 900 200" role="img" aria-label="카메라 영상에서 펀치 판정까지의 흐름">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker></defs>
+        <g font-family="Noto Sans KR" text-anchor="middle">
+          <rect x="10" y="40" width="150" height="110" rx="16" fill="#eef0ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="85" y="88" font-size="34">📷</text><text x="85" y="118" font-size="16" font-weight="700">카메라 영상</text><text x="85" y="138" font-size="12" fill="#5b6275">사진 한 장(프레임)</text>
+          <rect x="195" y="40" width="170" height="110" rx="16" fill="#4f46e5"/>
+          <text x="280" y="88" font-size="34">🧠</text><text x="280" y="118" font-size="16" font-weight="700" fill="#fff">학습된 모델</text><text x="280" y="138" font-size="12" fill="#dfe3ff">MediaPipe 손·자세 인식</text>
+          <rect x="400" y="40" width="160" height="110" rx="16" fill="#eef0ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="480" y="88" font-size="34">✋</text><text x="480" y="118" font-size="16" font-weight="700">특징점 좌표</text><text x="480" y="138" font-size="12" fill="#5b6275">손 21개 (x, y)</text>
+          <rect x="595" y="40" width="150" height="110" rx="16" fill="#fff8e6" stroke="#f59e0b" stroke-width="2"/>
+          <text x="670" y="88" font-size="34">📏</text><text x="670" y="118" font-size="16" font-weight="700">규칙(기준값)</text><text x="670" y="138" font-size="12" fill="#5b6275">1.25배 커졌나?</text>
+          <rect x="780" y="40" width="110" height="110" rx="16" fill="#16a34a"/>
+          <text x="835" y="88" font-size="34">👊</text><text x="835" y="120" font-size="17" font-weight="900" fill="#fff">펀치!</text>
+          <line x1="162" y1="95" x2="192" y2="95" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+          <line x1="367" y1="95" x2="397" y2="95" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+          <line x1="562" y1="95" x2="592" y2="95" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+          <line x1="747" y1="95" x2="777" y2="95" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+          <text x="280" y="180" font-size="13" fill="#4f46e5" font-weight="700">◀ 기계학습(딥러닝) ▶</text>
+          <text x="670" y="180" font-size="13" fill="#b45309" font-weight="700">◀ 사람이 만든 규칙 ▶</text>
+        </g>
+      </svg>
+      <figcaption>그림 1. 게임 속 인공지능의 흐름: 지각(인식) → 판단 → 행동</figcaption>
+    </figure>
+  </section>
+
+  <!-- 1 컴퓨터 비전 -->
+  <section id="vision">
+    <h2><span class="no">1</span> 컴퓨터 비전: 컴퓨터는 손을 어떻게 알아볼까?</h2>
+    <div class="lessons"><a href="../#/lesson/2-2-4">2-2-4 컴퓨터는 이미지를 어떻게 알아볼까?</a></div>
+    <div class="two">
+      <div>
+        <p>컴퓨터에게 카메라 영상은 <b>숫자(픽셀 밝기)로 된 커다란 표</b>일 뿐이에요. 인공지능 모델은 이 숫자 속에서 무늬를 찾아 "여기가 손목, 여기가 검지 끝"이라고 알려 줘요.</p>
+        <p>게임은 손 하나에서 <b>21개의 특징점(랜드마크)</b>을, 몸에서 <b>33개의 특징점</b>을 받아요. 각 점은 화면 속 위치 <span class="mono">(x, y)</span>로 표현돼요.</p>
+        <p>번호를 보면 0은 손목, 4는 엄지 끝, 8은 검지 끝, 12는 중지 끝이에요. 이렇게 사진을 <b>몇 개의 숫자로 요약</b>하면 다음 단계에서 계산하기가 아주 쉬워져요.</p>
+      </div>
+      <figure>
+        <svg id="handOpen" viewBox="0 0 300 340" role="img" aria-label="손의 21개 특징점"></svg>
+        <figcaption>그림 2. 손의 21개 특징점과 번호 (0 = 손목)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 학습된 모델과 추론 -->
+  <section id="model">
+    <h2><span class="no">2</span> 학습된 모델과 추론: 게임은 언제 배웠을까?</h2>
+    <div class="lessons"><a href="../#/lesson/2-2-1">2-2-1 인공신경망은 어떻게 생겼을까?</a><a href="../#/lesson/2-2-2">2-2-2 딥러닝은 어떻게 실력을 키울까?</a></div>
+    <p>게임이 손을 알아보는 능력은 게임을 하는 동안 생긴 것이 아니에요. 개발자들이 <b>미리</b> 수많은 손 사진과 <b>정답(점 21개의 위치)</b>으로 인공신경망을 학습시켜 두었어요. 우리는 그렇게 완성된 <b>학습된 모델</b>을 받아서 쓰기만 해요.</p>
+    <figure>
+      <svg viewBox="0 0 900 230" role="img" aria-label="학습 단계와 추론 단계 비교">
+        <g font-family="Noto Sans KR" text-anchor="middle">
+          <rect x="10" y="10" width="430" height="210" rx="18" fill="#f3f4fb"/>
+          <text x="225" y="42" font-size="19" font-weight="900" fill="#4f46e5">① 학습 (미리, 한 번)</text>
+          <g font-size="30"><text x="70" y="100">🖐️</text><text x="115" y="100">✊</text><text x="160" y="100">👋</text><text x="70" y="140">🤚</text><text x="115" y="140">✌️</text><text x="160" y="140">👌</text></g>
+          <text x="115" y="178" font-size="13" fill="#5b6275">손 사진 + 정답 위치</text><text x="115" y="196" font-size="13" fill="#5b6275">(아주 많이)</text>
+          <line x1="205" y1="120" x2="255" y2="120" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+          <g transform="translate(265,70)"><g fill="#4f46e5">
+            <circle cx="10" cy="15" r="8"/><circle cx="10" cy="50" r="8"/><circle cx="10" cy="85" r="8"/>
+            <circle cx="60" cy="0" r="8"/><circle cx="60" cy="33" r="8"/><circle cx="60" cy="66" r="8"/><circle cx="60" cy="99" r="8"/>
+            <circle cx="110" cy="15" r="8"/><circle cx="110" cy="50" r="8"/><circle cx="110" cy="85" r="8"/></g>
+            <g stroke="#a5b4fc" stroke-width="1.4"><path d="M10 15L60 0M10 15L60 33M10 15L60 66M10 15L60 99M10 50L60 0M10 50L60 33M10 50L60 66M10 50L60 99M10 85L60 0M10 85L60 33M10 85L60 66M10 85L60 99M60 0L110 15M60 0L110 50M60 0L110 85M60 33L110 15M60 33L110 50M60 33L110 85M60 66L110 15M60 66L110 50M60 66L110 85M60 99L110 15M60 99L110 50M60 99L110 85"/></g>
+          </g>
+          <text x="325" y="200" font-size="13" fill="#5b6275">틀린 만큼 연결 강도(가중치) 고치기</text>
+          <rect x="460" y="10" width="430" height="210" rx="18" fill="#eef0ff"/>
+          <text x="675" y="42" font-size="19" font-weight="900" fill="#4f46e5">② 추론 (게임 중, 1초에 수십 번)</text>
+          <text x="530" y="125" font-size="44">📷</text><text x="530" y="160" font-size="13" fill="#5b6275">처음 보는 내 손</text>
+          <line x1="575" y1="112" x2="615" y2="112" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+          <rect x="620" y="78" width="110" height="70" rx="14" fill="#4f46e5"/><text x="675" y="120" font-size="15" font-weight="700" fill="#fff">학습된 모델</text>
+          <line x1="735" y1="112" x2="775" y2="112" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+          <text x="830" y="118" font-size="15" font-weight="700">점 21개</text><text x="830" y="140" font-size="13" fill="#5b6275">위치 예측</text>
+          <text x="675" y="200" font-size="13" fill="#5b6275">새로 배우지 않고, 배운 대로 예측만 해요</text>
+        </g>
+      </svg>
+      <figcaption>그림 3. 학습(모델 만들기)과 추론(모델 쓰기)은 서로 다른 단계예요.</figcaption>
+    </figure>
+    <div class="note">💡 그래서 조명이 너무 어둡거나, 손이 화면 밖으로 반쯤 나가는 등 <b>학습 때 거의 보지 못한 상황</b>에서는 모델이 점 위치를 틀리게 예측하기도 해요.</div>
+  </section>
+
+  <!-- 3 특징 -->
+  <section id="feature">
+    <h2><span class="no">3</span> 데이터와 특징: 좌표로 동작을 알아내기</h2>
+    <div class="lessons"><a href="../#/lesson/2-1-5">2-1-5 핵심 속성은 어떻게 찾고, 데이터를 어떤 형태로 바꿀까?</a></div>
+    <p>모델이 주는 것은 점들의 좌표뿐이에요. "주먹을 쥐었나?", "펀치를 날렸나?"는 좌표로 <b>새로운 특징(속성)</b>을 계산해서 알아내요. 같은 데이터라도 어떤 특징을 만드느냐에 따라 풀 수 있는 문제가 달라져요.</p>
+    <div class="two">
+      <figure>
+        <svg viewBox="0 0 320 300" role="img" aria-label="주먹 판정: 검지 끝이 둘째 마디보다 손목에 가까움">
+          <g font-family="Noto Sans KR" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M150 272 L98 215 L104 150 L210 146 L222 205 Z" fill="#ffe2c4"/>
+            <g stroke="#c9b9a8" stroke-width="6" fill="none">
+              <path d="M150 268 L104 236 L82 205 L92 182"/>
+              <path d="M150 145 L148 98 L170 86 L176 118"/><path d="M178 146 L180 104 L200 96 L204 126"/><path d="M205 150 L210 116 L226 112 L228 138"/>
+            </g>
+            <line x1="150" y1="268" x2="112" y2="95" stroke="#16a34a" stroke-width="3" stroke-dasharray="7 6"/>
+            <line x1="150" y1="268" x2="138" y2="128" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 6"/>
+            <path d="M150 268 L118 150 L112 95 L134 80 L138 128" stroke="#7a4a2a" stroke-width="7" fill="none"/>
+            <g stroke="#fff" stroke-width="2.5">
+              <circle cx="150" cy="268" r="11" fill="#dc2626"/><circle cx="118" cy="150" r="8" fill="#4f46e5"/>
+              <circle cx="112" cy="95" r="11" fill="#16a34a"/><circle cx="134" cy="80" r="8" fill="#4f46e5"/><circle cx="138" cy="128" r="11" fill="#dc2626"/>
+            </g>
+            <g font-size="14" font-weight="900">
+              <text x="150" y="296" text-anchor="middle">0 손목</text>
+              <text x="96" y="90" text-anchor="end" fill="#16a34a">6 둘째 마디</text>
+              <text x="150" y="130" fill="#dc2626">8 검지 끝</text>
+              <text x="40" y="190" fill="#16a34a">0→6</text><text x="40" y="208" fill="#16a34a">멀다</text>
+              <text x="236" y="190" fill="#dc2626">0→8 가깝다</text><text x="236" y="208" fill="#dc2626">→ 접힘!</text>
+            </g>
+          </g>
+        </svg>
+        <figcaption>그림 4. <b>주먹</b>: 손가락 끝(8)이 둘째 마디(6)보다 손목(0)에 더 가까우면 '접힌 손가락'. 네 손가락 중 3개 이상 접히면 주먹!</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 320 260" role="img" aria-label="펀치 판정: 손 크기가 커짐">
+          <g font-family="Noto Sans KR" text-anchor="middle">
+            <rect x="40" y="95" width="70" height="70" rx="10" fill="none" stroke="#5b6275" stroke-width="3" stroke-dasharray="6 5"/>
+            <text x="75" y="142" font-size="38">✊</text><text x="75" y="190" font-size="13" fill="#5b6275">0.3초 전</text><text x="75" y="208" font-size="13" fill="#5b6275">크기 100</text>
+            <line x1="125" y1="130" x2="165" y2="130" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+            <rect x="180" y="65" width="125" height="125" rx="14" fill="none" stroke="#4f46e5" stroke-width="4"/>
+            <text x="242" y="150" font-size="70">✊</text><text x="242" y="215" font-size="13" fill="#4f46e5" font-weight="700">지금 크기 130</text>
+            <text x="160" y="40" font-size="16" font-weight="900">130 ÷ 100 = 1.3배 ≥ 1.25 → 👊 펀치!</text>
+          </g>
+        </svg>
+        <figcaption>그림 5. <b>펀치</b>: 카메라 쪽으로 다가오면 손이 크게 보여요. 0.3초 안에 손 상자가 <b>1.25배</b> 이상 커지면 펀치예요.</figcaption>
+      </figure>
+    </div>
+    <div class="two">
+      <figure>
+        <svg viewBox="0 0 320 300" role="img" aria-label="발차기 판정: 무릎이 빠르게 올라감">
+          <g font-family="Noto Sans KR" stroke-linecap="round">
+            <g stroke="#9aa3b8" stroke-width="7" fill="none"><path d="M90 40 L90 130"/><path d="M90 60 L60 110"/><path d="M90 60 L120 110"/><path d="M90 130 L80 205 L82 280"/><path d="M90 130 L100 205 L104 280"/></g>
+            <circle cx="90" cy="25" r="17" fill="#9aa3b8"/>
+            <g stroke="#4f46e5" stroke-width="7" fill="none"><path d="M230 40 L230 130"/><path d="M230 60 L200 110"/><path d="M230 60 L260 110"/><path d="M230 130 L220 205 L222 280"/><path d="M230 130 L280 150 L285 225"/></g>
+            <circle cx="230" cy="25" r="17" fill="#4f46e5"/>
+            <circle cx="230" cy="130" r="7" fill="#f59e0b"/><circle cx="280" cy="150" r="7" fill="#dc2626"/><circle cx="100" cy="205" r="7" fill="#dc2626"/>
+            <line x1="150" y1="205" x2="300" y2="205" stroke="#dc2626" stroke-dasharray="5 5" stroke-width="2"/>
+            <path d="M300 200 L300 156" stroke="#dc2626" stroke-width="3" marker-end="url(#ar)"/>
+            <text x="90" y="298" font-size="13" text-anchor="middle" fill="#5b6275">서 있을 때</text>
+            <text x="235" y="298" font-size="13" text-anchor="middle" fill="#4f46e5" font-weight="700">0.35초 뒤</text>
+            <text x="160" y="140" font-size="12" fill="#b45309">엉덩이</text><text x="160" y="198" font-size="12" fill="#dc2626">무릎</text>
+          </g>
+        </svg>
+        <figcaption>그림 6. <b>발차기</b>: 엉덩이를 기준으로 무릎(또는 발목)이 0.35초 안에 <b>몸통 길이의 0.45배</b> 넘게 올라오면 발차기!</figcaption>
+      </figure>
+      <div>
+        <p><b>왜 엉덩이를 기준으로 잴까요?</b> 몸 전체가 앞뒤로 움직이거나 카메라와의 거리가 바뀌어도, <b>엉덩이와 무릎 사이의 차이</b>는 다리를 든 만큼만 변하기 때문이에요.</p>
+        <p><b>왜 몸통 길이로 나눌까요?</b> 키가 큰 학생과 작은 학생, 카메라에서 가까운 학생과 먼 학생은 화면 속 크기가 달라요. 몸통 길이로 나누면 모두 같은 기준으로 비교할 수 있어요. 이것이 데이터를 <b>정규화</b>하는 이유예요.</p>
+        <div class="think"><b>생각해 보기</b> · 펀치를 '손 상자의 넓이'가 아니라 '손 상자의 가로 길이'로만 재면 어떤 문제가 생길까요?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 규칙 vs 기계학습 -->
+  <section id="rule">
+    <h2><span class="no">4</span> 규칙 기반과 기계학습: 두 방법을 함께 써요</h2>
+    <div class="lessons"><a href="../#/lesson/1-2-5">1-2-5 추론과 술어 논리: 규칙과 사실로 새 지식 만들기</a><a href="../#/lesson/2-1-1">2-1-1 기계학습으로 어떤 문제를 해결할 수 있을까?</a></div>
+    <table>
+      <tr><th></th><th>🧠 기계학습 (손 찾기)</th><th>📏 규칙 기반 (펀치 판정)</th></tr>
+      <tr><td><b>어떻게 만들었나</b></td><td>사진과 정답 데이터로 스스로 배움</td><td>사람이 "1.25배 커지면 펀치"라고 정함</td></tr>
+      <tr><td><b>잘하는 일</b></td><td>사람이 규칙으로 쓰기 어려운 일 (모양이 제각각인 손 찾기)</td><td>이유가 분명하고 고치기 쉬운 일 (숫자 하나만 바꾸면 됨)</td></tr>
+      <tr><td><b>어려운 점</b></td><td>왜 틀렸는지 설명하기 어렵고, 데이터가 많이 필요함</td><td>예상하지 못한 상황을 규칙에 다 담기 어려움</td></tr>
+      <tr><td><b>게임에서</b></td><td>영상 → 특징점 21개</td><td>특징점 → 주먹·펀치·발차기·몽둥이 줍기(손을 폈다가 오므리기)</td></tr>
+    </table>
+    <div class="think"><b>생각해 보기</b> · 펀치 판정도 기계학습으로 만들 수 있을까요? 그렇다면 어떤 데이터(입력과 정답)를 모아야 할까요?</div>
+  </section>
+
+  <!-- 5 성능 평가 -->
+  <section id="eval">
+    <h2><span class="no">5</span> 성능 평가: 기준값을 바꾸면 무슨 일이 생길까?</h2>
+    <div class="lessons"><a href="../#/lesson/2-1-7">2-1-7 모델을 학습시키고 성능은 어떻게 평가할까?</a></div>
+    <p>아래는 한 학생의 손 움직임 12번을 기록한 것이에요. 숫자는 0.3초 동안 손이 커진 비율이고, 👊는 <b>진짜 펀치를 하려던 것</b>, 🙌는 그냥 손을 움직인 것이에요. 기준값을 옮겨 보세요.</p>
+    <div class="lab">
+      <label for="th"><b>펀치 기준값: <span id="thv">1.25</span>배</b> 이상 커지면 펀치로 판정</label>
+      <input id="th" type="range" min="1.00" max="1.70" step="0.01" value="1.25">
+      <div class="moves" id="moves"></div>
+      <div class="score">
+        <span style="background:#eef0ff;color:#4f46e5">✅ 맞게 잡은 펀치 <b id="sHit">0</b></span>
+        <span style="background:#fff0f0;color:#dc2626">❌ 잘못 인식 (펀치 아닌데 펀치) <b id="sFp">0</b></span>
+        <span style="background:#fff8e6;color:#b45309">😢 놓침 (펀치인데 안 됨) <b id="sFn">0</b></span>
+        <span style="background:#f0fdf4;color:#16a34a">🎯 정확도 <b id="sAcc">0</b>%</span>
+      </div>
+    </div>
+    <p>기준값을 <b>낮추면</b> 살살 내밀어도 맞지만 그냥 움직여도 좀비를 때려요(잘못 인식 ↑). <b>높이면</b> 엉뚱하게 맞는 일은 줄지만 진짜 펀치를 놓쳐요(놓침 ↑). 하나를 줄이면 다른 하나가 늘어나는 경우가 많아서, 게임이 무엇을 더 중요하게 여기는지에 따라 기준값을 골라요.</p>
+    <div class="think"><b>생각해 보기</b> · 초등학생이 하는 게임이라면 기준값을 올릴까요, 내릴까요? 반대로 점수 대회를 연다면?</div>
+  </section>
+
+  <!-- 6 효율 -->
+  <section id="speed">
+    <h2><span class="no">6</span> 성능과 효율: 느린 컴퓨터에서도 잘 돌아가게</h2>
+    <div class="lessons"><a href="../#/lesson/2-2-4">2-2-4 컴퓨터는 이미지를 어떻게 알아볼까?</a><a href="../#/lesson/4-1-2">4-1-2 인공지능 프로젝트는 어떤 과정으로 수행할까?</a></div>
+    <div class="two">
+      <div>
+        <p>인공지능 모델은 계산을 아주 많이 해요. 학교 컴퓨터처럼 느린 기기에서는 한 번 인식하는 데 시간이 오래 걸려서, 주먹을 내밀어도 좀비가 한참 뒤에야 맞아요.</p>
+        <p>그래서 게임은 <b>인식 시간을 스스로 재고</b>, 한 번에 <b>22ms(0.022초)</b>보다 오래 걸리면 차례로 가볍게 바꿔요.</p>
+        <ol>
+          <li>카메라 영상을 <b>640×480 → 320×240</b>으로 줄이기 (계산할 픽셀이 4분의 1)</li>
+          <li>몸(발차기) 인식을 매번 하지 않고 <b>몇 장에 한 번</b>만 하기</li>
+        </ol>
+        <p>영상을 줄이면 빨라지지만 멀리 있는 손은 덜 정확해질 수 있어요. <b>정확도와 속도</b>는 서로 주고받는 관계예요.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 380 250" role="img" aria-label="설정별 한 번 인식 시간 예시 막대그래프">
+          <g font-family="Noto Sans KR" font-size="13">
+            <line x1="20" y1="215" x2="370" y2="215" stroke="#9aa3b8"/>
+            <line x1="20" y1="111" x2="370" y2="111" stroke="#dc2626" stroke-dasharray="6 5"/><text x="300" y="104" fill="#dc2626" font-weight="700">22ms 기준</text>
+            <rect x="45" y="17" width="80" height="198" rx="8" fill="#f87171"/><text x="85" y="40" text-anchor="middle" fill="#fff" font-weight="900">42ms</text>
+            <rect x="155" y="125" width="80" height="90" rx="8" fill="#fbbf24"/><text x="195" y="148" text-anchor="middle" font-weight="900">19ms</text>
+            <rect x="265" y="154" width="80" height="61" rx="8" fill="#4ade80"/><text x="305" y="177" text-anchor="middle" font-weight="900">13ms</text>
+            <text x="85" y="234" text-anchor="middle">640×480</text><text x="85" y="248" text-anchor="middle" fill="#5b6275">손+몸 매번</text>
+            <text x="195" y="234" text-anchor="middle">320×240</text><text x="195" y="248" text-anchor="middle" fill="#5b6275">손+몸 매번</text>
+            <text x="305" y="234" text-anchor="middle">320×240</text><text x="305" y="248" text-anchor="middle" fill="#5b6275">몸은 3장마다</text>
+          </g>
+        </svg>
+        <figcaption>그림 7. 설정에 따른 한 번 인식 시간 (예시 값, 컴퓨터마다 달라요). 게임 주소 끝에 <span class="mono">?speed=1</span>을 붙이면 내 컴퓨터의 실제 시간이 보여요.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 윤리 -->
+  <section id="ethics">
+    <h2><span class="no">7</span> 인공지능 윤리: 개인정보와 공정함</h2>
+    <div class="lessons"><a href="../#/lesson/3-2-1">3-2-1 인간과 인공지능은 어떻게 함께 살아갈까?</a><a href="../#/lesson/3-2-2">3-2-2 인공지능도 한쪽으로 치우칠 수 있을까?</a></div>
+    <div class="two">
+      <figure>
+        <svg viewBox="0 0 380 230" role="img" aria-label="카메라 영상은 내 기기 안에서만 처리되고 서버로 보내지 않음">
+          <g font-family="Noto Sans KR" text-anchor="middle">
+            <rect x="15" y="40" width="220" height="170" rx="18" fill="#eef0ff" stroke="#4f46e5" stroke-width="3"/>
+            <text x="125" y="30" font-size="15" font-weight="900" fill="#4f46e5">💻 내 컴퓨터·휴대폰 안</text>
+            <text x="65" y="115" font-size="40">📷</text><line x1="95" y1="102" x2="135" y2="102" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+            <text x="175" y="115" font-size="40">🧠</text>
+            <text x="125" y="165" font-size="13">영상은 여기서 바로 처리하고</text><text x="125" y="185" font-size="13">저장하지 않아요</text>
+            <text x="320" y="110" font-size="48">☁️</text><text x="320" y="160" font-size="13" fill="#5b6275">인터넷 서버</text>
+            <line x1="240" y1="100" x2="290" y2="100" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 5"/>
+            <text x="265" y="92" font-size="26" fill="#dc2626" font-weight="900">✕</text>
+          </g>
+        </svg>
+        <figcaption>그림 8. 모델 파일만 처음에 내려받고, 내 얼굴과 방이 찍힌 영상은 밖으로 보내지 않아요.</figcaption>
+      </figure>
+      <div>
+        <p><b>개인정보</b>: 카메라에는 얼굴, 방 안 모습, 함께 있는 가족까지 찍혀요. 이 게임은 인공지능 모델을 <b>브라우저 안에서 직접</b> 실행해서 영상을 서버로 보내지 않아요. 인공지능 서비스를 쓸 때는 "내 데이터가 어디로 가는지" 꼭 확인해야 해요.</p>
+        <p><b>공정함(편향)</b>: 손 인식 모델이 어떤 사진으로 학습했느냐에 따라 조명이 어둡거나, 장갑을 꼈거나, 손 모양이 남다른 사람에게는 인식이 잘 안 될 수 있어요. 누구나 즐길 수 있도록 마우스·터치로도 할 수 있게 만든 것도 그 때문이에요.</p>
+      </div>
+    </div>
+    <div class="think"><b>생각해 보기</b> · 친구들과 번갈아 해 보면서 인식이 잘 안 되는 상황(조명, 옷 색, 거리)을 찾아 기록해 보세요. 그 원인은 데이터, 모델, 규칙 중 어디에 있을까요?</div>
+  </section>
+
+  <!-- 8 프로젝트 -->
+  <section id="project">
+    <h2><span class="no">8</span> 인공지능 프로젝트 과정으로 본 게임 만들기</h2>
+    <div class="lessons"><a href="../#/lesson/4-1-2">4-1-2 인공지능 프로젝트는 어떤 과정으로 수행할까?</a></div>
+    <div class="cycle">
+      <div><b>① 문제 정의</b>마우스 대신 몸으로 좀비를 물리치고 싶다!</div>
+      <div><b>② 데이터·모델</b>손·자세 인식 모델 고르기, 특징점 21개·33개 받기</div>
+      <div><b>③ 설계</b>주먹·펀치·발차기 규칙과 기준값 정하기</div>
+      <div><b>④ 평가</b>여러 학생이 해 보고 잘못 인식·놓침 살피기</div>
+      <div><b>⑤ 개선</b>느린 컴퓨터 대응, 몽둥이 줍기 동작 바꾸기 … 다시 ③으로</div>
+    </div>
+    <p>실제로 이 게임도 "학교 컴퓨터에서 너무 느려요", "발차기가 안 돼요", "몽둥이가 너무 안 잡혀요" 같은 의견을 듣고 여러 번 고쳐졌어요. 인공지능 프로젝트는 한 번에 끝나지 않고 <b>평가 → 개선</b>을 되풀이해요.</p>
+    <div class="think"><b>생각해 보기</b> · 게임에 새 동작(예: 두 손 모아 장풍)을 넣는다면 어떤 특징점으로 어떤 규칙을 만들 수 있을까요?</div>
+  </section>
+</main>
+
+<footer>
+  <a href="https://wooryihwang.github.io/zombie-hand-game/" target="_blank" rel="noopener">🧟 손짓 좀비 디펜스</a> · <a href="../">🤖 인공지능 기초</a> · <a href="../../">다른 과목 보기</a>
+</footer>
+
+<script>
+// 손 특징점 그림 (그림 2: 편 손, 그림 4: 검지 접힘)
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const OPEN = [[150,310],[110,282],[82,248],[64,214],[50,182],[115,190],[108,140],[104,106],[101,74],[148,184],[148,126],[148,90],[148,56],[180,190],[186,138],[190,104],[193,74],[208,206],[220,168],[228,140],[234,114]];
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, at, parent) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; }
+function drawHand(svg, P, opts = {}) {
+  el('path', { d: 'M' + [0,1,2,5,9,13,17].map(i => P[i].join(' ')).join(' L') + ' Z', fill: '#ffe2c4', stroke: 'none' }, svg);
+  for (const [a, b] of BONES) el('line', { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], stroke: '#7a4a2a', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+  P.forEach(([x, y], i) => {
+    const hi = (opts.hi || []).includes(i);
+    el('circle', { cx: x, cy: y, r: hi ? 10 : 7, fill: hi ? '#dc2626' : '#4f46e5', stroke: '#fff', 'stroke-width': 2 }, svg);
+    if (opts.labels !== false) { const t = el('text', { x: x + (i <= 4 ? -14 : 12), y: y + 4, 'font-size': 12, 'font-weight': 700, fill: '#1f2330', 'text-anchor': i <= 4 ? 'end' : 'start', 'font-family': 'Noto Sans KR' }, svg); t.textContent = i; }
+  });
+}
+drawHand(document.getElementById('handOpen'), OPEN);
+// 기준값 실험
+const MOVES = [[1.05,0],[1.32,1],[1.12,0],[1.22,1],[1.45,1],[1.18,0],[1.08,0],[1.27,1],[1.60,1],[1.24,0],[1.15,0],[1.38,1]];
+const box = document.getElementById('moves'), th = document.getElementById('th');
+function render() {
+  const T = +th.value; document.getElementById('thv').textContent = T.toFixed(2);
+  let hit = 0, fp = 0, fn = 0, ok = 0; box.innerHTML = '';
+  for (const [r, real] of MOVES) {
+    const call = r >= T, cls = call && real ? 'hit' : call && !real ? 'fp' : !call && real ? 'fn' : '';
+    if (cls === 'hit') hit++; if (cls === 'fp') fp++; if (cls === 'fn') fn++; if (call === !!real) ok++;
+    const d = document.createElement('div'); d.className = 'mv ' + cls;
+    d.innerHTML = `<div class="em">${real ? '👊' : '🙌'}</div><div class="r">${r.toFixed(2)}배</div><div>${call ? '펀치 판정' : '무시'}</div>`;
+    box.appendChild(d);
+  }
+  document.getElementById('sHit').textContent = hit; document.getElementById('sFp').textContent = fp; document.getElementById('sFn').textContent = fn;
+  document.getElementById('sAcc').textContent = Math.round(ok / MOVES.length * 100);
+}
+th.addEventListener('input', render); render();
+</script>
+</body>
+</html>
